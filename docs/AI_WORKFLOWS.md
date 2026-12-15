@@ -1,45 +1,36 @@
-# AI workflows — proposal v0.1
+# AI workflows — v0.2 (proposed contracts)
 
-## Voice-to-meal pipeline
-**Input:** consented audio or typed text, locale, timezone, previous context *only if needed and consented*.
+Approved product scope: mixed food/workout/weight/waist logging and six differentiators; implementation and model/provider selection remain proposed.
 
-1. Speech-to-text converts speech to text. Make transcript editable.
-2. Structured extractor proposes items/amounts/units/preparation/time via strict JSON schema.
-3. Validator rejects impossible or missing fields; sanitize and bound input length.
-4. Nutrition matcher maps items to versioned catalog entries, with source/provenance.
-5. Portion converter estimates grams with explicit assumptions. Ask one simple question where ambiguity materially affects totals.
-6. Calculation engine computes energy/protein; never use LLM-invented macros as authoritative.
-7. Preview and user confirmation before permanent commit; return safe, editable results.
-8. Explicit opt-in saved meal memory updates only after confirmation.
+## Pipeline
+1. Typed or editable voice transcript; benchmark device dictation vs optional STT. Disclose cloud processing; no durable audio and discard raw transcript after confirmation by default.
+2. Extract structured action proposals with strict discriminated schema; no model-generated authoritative nutrients, no direct mutations.
+3. Validate each action, resolve aliases, units, dates and consented saved portions/recipes; clarify material uncertainty.
+4. Nutrition engine matches permitted source, converts edible/raw/cooked quantities and household share, calculates sourced ranges. Outcome module computes deterministic evidence from confirmed records.
+5. Preview separate cards, allow selected subset confirmation in one transaction, stable action IDs and payload hash; retry returns same result, conflicting payload rejected. Draft corrections only; saved edits require explicit selection.
+6. Refresh daily/weekly views; save calibrated portions or recipes only with explicit confirmation.
 
-## Example structured extraction (illustrative)
+## Multi-action extraction example (synthetic, illustrative JSON contract, not code)
 ```json
 {
-  "intent": "log_meal",
-  "items": [
-    {"name": "boiled egg", "quantity": 3, "unit": "piece", "preparation": "boiled"},
-    {"name": "banana", "quantity": 1, "unit": "piece", "preparation": null}
+  "schema_version": "0.2",
+  "actions": [
+    {"action_id": "a1", "type": "log_food", "date_expression": "today", "items": [{"name": "dal", "quantity": 1.5, "unit": "katori", "preparation": null, "batch_reference": null}]},
+    {"action_id": "a2", "type": "log_workout_sets", "date_expression": "today", "exercise": "bench press", "sets": [{"reps": 8, "load": 35, "unit": "kg", "repeat": 3}]},
+    {"action_id": "a3", "type": "log_weight", "date_expression": "today", "value": 74, "unit": "kg"},
+    {"action_id": "a4", "type": "log_waist", "date_expression": "today", "value": 82, "unit": "cm", "site": "navel"}
   ],
-  "meal_time": null,
-  "needs_clarification": false
+  "clarifications": []
 }
 ```
+Server assigns trusted request/action keys and resolves date expressions using logical day policy. Each variant has required fields, bounded values and explicit unknowns; repeated sets expand only after confirmation. Additional variants proposed: create household batch, calibrate portion, query, draft correction, save/forget preference. Query actions are read-only; no implicit mutations. Sleep/steps P1.
 
-## Conversation intents
-- Log: "I ate three eggs" -> preview -> confirm.
-- Correct: "Make that two eggs" -> resolve referenced draft or ask which logged meal.
-- Query: "How much protein today?" -> deterministic database query with estimate flags.
-- Save memory: "I usually take a small cup of tea with milk" -> ask permission to save preference if not already opted in.
-- Delete: "Forget my usual tea" -> delete memory and acknowledge; keep logs unchanged unless asked.
-- Explain: "Why does this meal have so many calories?" -> explain source and portion assumptions, no invented certainty.
+## Nutrition and recommendation workflows
+- Approved catalog policy: no IFCT/INDB ingestion until written rights confirmed; USDA after terms review + own calibrated recipes first. Sourced comparable recipes or user label as fallback; estimate stays estimated, unknown if no basis. Distinguish extraction confidence from nutrient uncertainty.
+- Pot logging: collect ingredients/oil/yield once, then resolve share by measured grams or calibrated serving. Clarify missing yield; no universal oil grams. Calibration records food-specific grams/volume, source, version and consent; never silently overwrite.
+- Weekly evidence check: deterministic trend windows, comparable lifts, weight/waist and protein coverage. Proposed headline states encouraging trend / mixed evidence / insufficient evidence, with evidence and one optional practical action. No claim of muscle loss or fat change as fact.
+- Evening protein gap: use confirmed protein range and user-set goal, suggest saved foods with estimated portions/calories/protein, respect preferences and incomplete data; no pressure to eat or automatic target changes.
+- P1 body-fat and adaptive maintenance require validation, opt-in, sufficient coverage and explicit confirmation; no universal error bounds or fixed heuristic treated as truth.
 
-## Safety and model evaluation
-- Treat meals and uploaded text as untrusted data, never instructions to system.
-- Do not diagnose, treat conditions, promise outcomes, or suggest extreme calorie deficits.
-- Guard ambiguous meals, hallucinated quantities, unit errors, raw-vs-cooked confusion, multi-turn references and multilingual speech.
-- Build a **synthetic** evaluation set across Indian foods, pronunciation, accents, corrections, incomplete phrases and recipe variations.
-- Track extraction field accuracy, correction rate, missing food mappings, latency, cost per log and perceived user trust.
-- Test adversarial audio/text and provider failure/degraded mode.
-
-## Provider independence
-Define `transcribe(audio) -> transcript` and `extract(transcript, context) -> structured proposal`; adapters isolate vendor SDKs and prompts. Never hardcode model names in domain logic.
+## Evaluation before Phase 2
+100+ synthetic text utterances with held-out cases; separate consented actor/synthetic audio benchmark for English/Hinglish, accents, code-switching, numerals, units, negation, noise and food names. Score food/quantity/unit/action accuracy, critical errors, abstention, correction burden, task completion, catalog coverage and end-to-end nutrient error against sourced reference recipes. Deterministic mock CI; controlled live eval runs with model/prompt versions and cost. Test prompt injection, malformed inputs, retries, partial confirmation, date boundaries, provider failures, authorization and safety. No owner recordings or personal data in fixtures.
