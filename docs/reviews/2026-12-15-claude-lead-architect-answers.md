@@ -2,7 +2,9 @@
 
 **Author:** Claude (lead architect role, as asked by the owner)
 **Inputs read:** AGENTS.md, CLAUDE.md, PR #1 at `fa384fa` (all docs), PR #2 at `b10dc20` (reviews, ADR 0000, ADR 0001), all PR comments up to 2026-12-15 18:03 UTC.
-**Status:** only **ADR 0000** (personal tool first) and **ADR 0001** (Python, FastAPI, Jinja2, HTMX, Supabase Postgres, Alembic, Pydantic, pytest) are **accepted**. Everything below is **proposed**. Nothing is implemented or tested.
+**Status update (2026-12-15, later):** the owner delegated these decisions to Claude; all of D1–D28 are now **accepted** in [ADR 0002](../decisions/0002-v1-architecture-decisions.md). Nothing is implemented or tested.
+
+**Original status:** only **ADR 0000** (personal tool first) and **ADR 0001** (Python, FastAPI, Jinja2, HTMX, Supabase Postgres, Alembic, Pydantic, pytest) are **accepted**. Everything below is **proposed**. Nothing is implemented or tested.
 **External facts:** checked on 2026-12-15 against the linked sources. Prices change; re-check before paying for anything.
 
 **Guiding rule for V1:** one user, one phone, one database. If a control protects against a second user, a second device or a public release, it is deferred unless it is free.
@@ -513,38 +515,38 @@ Listed in the table below: everything except D13 (folder convention).
 
 ## Consolidated decision table
 
-Tick one box per row. Rows left blank stay **proposed**.
+**All rows accepted on 2026-12-15 by owner delegation; final choices in [ADR 0002](../decisions/0002-v1-architecture-decisions.md).**
 
 | ID | Decision | Recommendation | Blocks dev? | Approve | Reject |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Extraction model | Claude Haiku 5.5, escalate to Sonnet 5.5 only if eval fails; paid API only | No (eval picks) | ☐ | ☐ |
-| D2 | Voice | Keyboard dictation → browser mic → Sarvam Saaras v4 only if accuracy <90%; languages: English, Hinglish, Malayalam-English | No | ☐ | ☐ |
-| D3 | Context and memory | No chat history; table-based memory; matched aliases only; prompt caching; <2k tokens | **Yes** | ☐ | ☐ |
-| D4 | Datasets | USDA FDC (CC0) + own labels + own recipes; no IFCT/INDB until NIN permission; send NIN request | **Yes** | ☐ | ☐ |
-| D5 | Missing Indian dishes | Claude-drafted recipe, owner edits once; nutrients only from catalog ingredients | No | ☐ | ☐ |
-| D6 | Pots and raw/cooked | Weigh by tare + cooked weight; all added oil counted; basis on every row | No | ☐ | ☐ |
-| D7 | Portion calibration | One-time weighing screen; buy a kitchen scale | No | ☐ | ☐ |
-| D8 | Ranges | Tiered uncertainty table, quadrature + 5% floor; kcal and protein only; calibrate on 10–20 weighed meals | No | ☐ | ☐ |
-| D9 | DB access | SQLAlchemy Core 2.x on psycopg 3, sync, `text()` SQL welcome | **Yes** | ☐ | ☐ |
-| D10 | Auth | FastAPI single owner login (Argon2 + optional TOTP), no Supabase Auth, no sign-up | **Yes** (before deploy) | ☐ | ☐ |
-| D11 | Hosting | Google Cloud Run, Mumbai, scale to zero (alt: Azure Container Apps) | No | ☐ | ☐ |
-| D12 | Backups and RLS | Supabase Free + nightly encrypted pg_dump via GitHub Actions + monthly restore drill; RLS via `app.user_id`; Data API off | Blocks real data | ☐ | ☐ |
-| D13 | Folder structure | As in 3.5 | Convention | ☐ | ☐ |
-| D14 | Data model | 11 tables as in 3.6; drop memory, consent, audit, version columns | **Yes** | ☐ | ☐ |
-| D15 | Weekly evidence check | Rules, minimums and 5 states in 4.1–4.3; one deterministic suggestion | No | ☐ | ☐ |
-| D16 | Protein gap fixer | Deterministic, from owner's own foods, ≤3 options | No | ☐ | ☐ |
-| D17 | Today screen and flow | Layout 5.1; review cards + Save all + Undo; edits by tap | No | ☐ | ☐ |
-| D18 | Habit design | Fast logging, fixed cues via phone alarms, no streaks, no push in V1 | No | ☐ | ☐ |
-| D19 | V1 removals | List in 5.4 | **Yes** (scope) | ☐ | ☐ |
-| D20 | Data retention | Table in 6.1; raw text deleted on confirm; no audio; paid API tiers only | **Yes** (before real data) | ☐ | ☐ |
-| D21 | Security controls | List in 6.3; repo private now | **Yes** (before deploy) | ☐ | ☐ |
-| D22 | Budget | AI hard cap $5/month; total ceiling $10/month; alert at 50% | No | ☐ | ☐ |
-| D23 | Eval harness | 120 synthetic cases + private real phrasings; scoring and reports as in 8.1 | **Yes** (Phase 1 gate) | ☐ | ☐ |
-| D24 | Quality targets | Table in 8.2 | No | ☐ | ☐ |
-| D25 | Sequence | 7 steps in 8.3; start daily use in week 3; import prototype CSV | No | ☐ | ☐ |
-| D26 | Agent split | Claude: domain/AI/eval; ChatGPT: web/db/deploy; cross-review every PR | No | ☐ | ☐ |
-| D27 | MVP scope labels | Treat PR #1's six differentiators + P1 placement as **proposed** until approved here | **Yes** (docs) | ☐ | ☐ |
-| D28 | Merge order | PR #2 → PR #1 branch, then ChatGPT alignment commit, then PR #1 → main | **Yes** (docs) | ☐ | ☐ |
+| D1 | Extraction model | Claude Haiku 5.5, escalate to Sonnet 5.5 only if eval fails; paid API only | No (eval picks) | ☑ | ☐ |
+| D2 | Voice | Keyboard dictation → browser mic → Sarvam Saaras v4 only if accuracy <90%; languages: English, Hinglish, Malayalam-English | No | ☑ | ☐ |
+| D3 | Context and memory | No chat history; table-based memory; matched aliases only; prompt caching; <2k tokens | **Yes** | ☑ | ☐ |
+| D4 | Datasets | USDA FDC (CC0) + own labels + own recipes; no IFCT/INDB until NIN permission; send NIN request | **Yes** | ☑ | ☐ |
+| D5 | Missing Indian dishes | Claude-drafted recipe, owner edits once; nutrients only from catalog ingredients | No | ☑ | ☐ |
+| D6 | Pots and raw/cooked | Weigh by tare + cooked weight; all added oil counted; basis on every row | No | ☑ | ☐ |
+| D7 | Portion calibration | One-time weighing screen; buy a kitchen scale | No | ☑ | ☐ |
+| D8 | Ranges | Tiered uncertainty table, quadrature + 5% floor; kcal and protein only; calibrate on 10–20 weighed meals | No | ☑ | ☐ |
+| D9 | DB access | SQLAlchemy Core 2.x on psycopg 3, sync, `text()` SQL welcome | **Yes** | ☑ | ☐ |
+| D10 | Auth | FastAPI single owner login (Argon2 + optional TOTP), no Supabase Auth, no sign-up | **Yes** (before deploy) | ☑ | ☐ |
+| D11 | Hosting | Google Cloud Run, Mumbai, scale to zero (alt: Azure Container Apps) | No | ☑ | ☐ |
+| D12 | Backups and RLS | Supabase Free + nightly encrypted pg_dump via GitHub Actions + monthly restore drill; RLS via `app.user_id`; Data API off | Blocks real data | ☑ | ☐ |
+| D13 | Folder structure | As in 3.5 | Convention | ☑ | ☐ |
+| D14 | Data model | 11 tables as in 3.6; drop memory, consent, audit, version columns | **Yes** | ☑ | ☐ |
+| D15 | Weekly evidence check | Rules, minimums and 5 states in 4.1–4.3; one deterministic suggestion | No | ☑ | ☐ |
+| D16 | Protein gap fixer | Deterministic, from owner's own foods, ≤3 options | No | ☑ | ☐ |
+| D17 | Today screen and flow | Layout 5.1; review cards + Save all + Undo; edits by tap | No | ☑ | ☐ |
+| D18 | Habit design | Fast logging, fixed cues via phone alarms, no streaks, no push in V1 | No | ☑ | ☐ |
+| D19 | V1 removals | List in 5.4 | **Yes** (scope) | ☑ | ☐ |
+| D20 | Data retention | Table in 6.1; raw text deleted on confirm; no audio; paid API tiers only | **Yes** (before real data) | ☑ | ☐ |
+| D21 | Security controls | List in 6.3; repo private now | **Yes** (before deploy) | ☑ | ☐ |
+| D22 | Budget | AI hard cap $5/month; total ceiling $10/month; alert at 50% | No | ☑ | ☐ |
+| D23 | Eval harness | 120 synthetic cases + private real phrasings; scoring and reports as in 8.1 | **Yes** (Phase 1 gate) | ☑ | ☐ |
+| D24 | Quality targets | Table in 8.2 | No | ☑ | ☐ |
+| D25 | Sequence | 7 steps in 8.3; start daily use in week 3; import prototype CSV | No | ☑ | ☐ |
+| D26 | Agent split | Claude: domain/AI/eval; ChatGPT: web/db/deploy; cross-review every PR | No | ☑ | ☐ |
+| D27 | MVP scope labels | Treat PR #1's six differentiators + P1 placement as **proposed** until approved here | **Yes** (docs) | ☑ | ☐ |
+| D28 | Merge order | PR #2 → PR #1 branch, then ChatGPT alignment commit, then PR #1 → main | **Yes** (docs) | ☑ | ☐ |
 
 ## Handoff
 
